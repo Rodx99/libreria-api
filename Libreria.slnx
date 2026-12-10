@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Libreria.Api/Libreria.Api.csproj" />
+    <Project Path="src/Libreria.Application/Libreria.Application.csproj" />
+    <Project Path="src/Libreria.Domain/Libreria.Domain.csproj" />
+    <Project Path="src/Libreria.Infrastructure/Libreria.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Libreria.IntegrationTests/Libreria.IntegrationTests.csproj" />
+    <Project Path="tests/Libreria.UnitTests/Libreria.UnitTests.csproj" />
+  </Folder>
+</Solution>
