@@ -11,6 +11,8 @@ public static class DependencyInjection
         .AddScoped<VentaService>()
         .AddScoped<CatalogoService>()
         .AddScoped<AuthService>()
+        .AddScoped<UsuarioService>()
+        .AddScoped<CompraService>()
         .AddScoped<ReporteService>()
         .AddSingleton(TimeProvider.System);
 }

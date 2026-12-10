@@ -1,0 +1,19 @@
+meta {
+  name: 16-desactivar-usuario
+  type: http
+  seq: 16
+}
+
+put {
+  url: {{baseUrl}}/api/usuarios/3/estado
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  { "activo": false }
+}

@@ -37,7 +37,38 @@ public sealed record CrearCategoriaRequest(string Nombre, string? Descripcion);
 public sealed record CrearClienteRequest(string Nombre, string? Correo, string? Telefono);
 
 public sealed record LoginRequest(string Correo, string Password);
-public sealed record TokenResponse(string Token, DateTime ExpiraUtc, string Rol);
+public sealed record AccessToken(string Token, DateTime ExpiraUtc);
+public sealed record TokenResponse(string Token, DateTime ExpiraUtc, string Rol, string RefreshToken,
+    DateTime RefreshExpiraUtc);
+public sealed record RefreshRequest(string RefreshToken);
+
+public sealed record CrearUsuarioRequest(string Correo, string Nombre, string Rol, string Password);
+public sealed record CambiarEstadoRequest(bool Activo);
+public sealed record CambiarPasswordRequest(string PasswordActual, string PasswordNueva);
+public sealed record RestablecerPasswordRequest(string PasswordNueva);
+public sealed record UsuarioResponse(int Id, string Correo, string Nombre, string Rol, bool Activo)
+{
+    public static UsuarioResponse De(Usuario u) => new(u.Id, u.Correo, u.Nombre, u.Rol, u.Activo);
+}
+
+public sealed record CrearProveedorRequest(string Nombre, string? Correo, string? Telefono);
+public sealed record ProveedorResponse(int Id, string Nombre, string? Correo, string? Telefono)
+{
+    public static ProveedorResponse De(Proveedor p) => new(p.Id, p.Nombre, p.Correo, p.Telefono);
+}
+
+public sealed record LineaCompraRequest(int LibroId, int Cantidad, decimal CostoUnitario);
+public sealed record RegistrarCompraRequest(int ProveedorId, IReadOnlyList<LineaCompraRequest> Lineas);
+public sealed record FiltroCompras(int? ProveedorId = null, int Page = 1, int PageSize = 20);
+public sealed record LineaCompraResponse(int LibroId, string? Titulo, int Cantidad, decimal CostoUnitario,
+    decimal Subtotal);
+public sealed record CompraResponse(int Id, DateTime Fecha, int ProveedorId, string? Proveedor, decimal Total,
+    IReadOnlyList<LineaCompraResponse> Lineas)
+{
+    public static CompraResponse De(Compra c) => new(c.Id, c.Fecha, c.ProveedorId, c.Proveedor?.Nombre, c.Total,
+        c.Detalles.Select(d => new LineaCompraResponse(d.LibroId, d.Libro?.Titulo, d.Cantidad, d.CostoUnitario,
+            d.Subtotal)).ToList());
+}
 
 public sealed record ResumenVentas(int CantidadVentas, int UnidadesVendidas, decimal Total);
 public sealed record ReporteVentas(DateOnly Desde, DateOnly Hasta, int CantidadVentas, int UnidadesVendidas,

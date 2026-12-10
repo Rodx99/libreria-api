@@ -1,8 +1,8 @@
 # Librería API
 
 API REST de inventario y ventas para una librería pequeña, hecha con ASP.NET Core y PostgreSQL.
-Registra ventas descontando stock en una sola transacción, avisa cuando un libro está por agotarse y
-entrega reportes de ventas.
+Registra ventas y compras a proveedores moviendo el stock en una sola transacción, avisa cuando un libro
+está por agotarse, entrega reportes y gestiona usuarios y sesiones.
 
 ![Documentación Swagger](docs/swagger.png)
 
@@ -32,6 +32,11 @@ erDiagram
   Venta ||--|{ DetalleVenta : contiene
   Cliente |o--o{ Venta : realiza
   Usuario ||--o{ Venta : registra
+  Proveedor ||--o{ Compra : surte
+  Compra ||--|{ DetalleCompra : contiene
+  Libro ||--o{ DetalleCompra : repone
+  Usuario ||--o{ Compra : registra
+  Usuario ||--o{ RefreshToken : mantiene
 ```
 
 ## Requisitos
@@ -66,11 +71,17 @@ Ver [.env.example](.env.example). El `.env` no se sube al repositorio.
 
 ## Endpoints
 
-Todo requiere token salvo el login y `/health`.
+Todo requiere token salvo `login`, `refresh`, `logout` y `/health`.
 
 | Método | Ruta | Rol | Descripción |
 |---|---|---|---|
-| POST | `/api/auth/login` | — | Devuelve el JWT |
+| POST | `/api/auth/login` | — | Devuelve el JWT y un refresh token |
+| POST | `/api/auth/refresh` | — | Cambia el refresh token por una sesión nueva |
+| POST | `/api/auth/logout` | — | Revoca el refresh token |
+| GET / POST | `/api/usuarios` | Admin | Listar y crear usuarios |
+| PUT | `/api/usuarios/{id}/estado` | Admin | Activar o desactivar |
+| PUT | `/api/usuarios/{id}/password` | Admin | Restablecer contraseña |
+| PUT | `/api/usuarios/me/password` | cualquiera | Cambiar la propia |
 | GET | `/api/libros?categoria=&q=&page=&pageSize=` | cualquiera | Lista paginada con filtros |
 | GET | `/api/libros/{id}` | cualquiera | Detalle |
 | POST / PUT / DELETE | `/api/libros` | Admin | Crear, actualizar, baja lógica |
@@ -79,6 +90,10 @@ Todo requiere token salvo el login y `/health`.
 | GET / POST | `/api/clientes` | cualquiera | Clientes |
 | POST | `/api/ventas` | cualquiera | Registra una venta y descuenta stock |
 | GET | `/api/ventas/{id}` | cualquiera | Detalle de una venta |
+| GET / POST | `/api/proveedores` | Admin | Proveedores |
+| POST | `/api/compras` | Admin | Registra una compra y repone stock |
+| GET | `/api/compras?proveedorId=&page=&pageSize=` | Admin | Historial de compras |
+| GET | `/api/compras/{id}` | Admin | Detalle de una compra |
 | GET | `/api/reportes/ventas?desde=&hasta=` | Admin | Total vendido por período |
 | GET | `/api/reportes/top-libros?n=10` | Admin | Más vendidos |
 | GET | `/api/reportes/clientes-frecuentes?n=10` | Admin | Mejores clientes |
@@ -87,7 +102,7 @@ Los errores siguen [RFC 9457 (Problem Details)](https://www.rfc-editor.org/rfc/r
 inválidos, 401, 403, 404, 409 conflicto, 422 regla de negocio, 429 demasiadas peticiones.
 
 La colección para [Bruno](https://www.usebruno.com/) está en `docs/bruno`: elige el entorno `local`,
-define `adminPassword` y ejecuta `01-login`.
+define `adminPassword` y ejecuta `01-login`; guarda solo el token y el refresh token.
 
 ## Pruebas
 
@@ -97,7 +112,8 @@ dotnet test
 
 - **Unitarias:** reglas de stock y ventas, sin base de datos.
 - **Integración:** la API completa contra un PostgreSQL real levantado con Testcontainers (necesita Docker):
-  autenticación y roles, CRUD, ventas, concurrencia, reportes y límite de peticiones.
+  autenticación, sesiones y roles, usuarios, CRUD, ventas, compras, concurrencia, reportes y límite de
+  peticiones.
 
 ## Decisiones técnicas
 
@@ -106,16 +122,23 @@ dotnet test
   la restricción `Stock >= 0`.
 - **Una venta es atómica:** venta, detalles y descuento de stock se guardan con un único `SaveChanges`
   (Unit of Work).
+- **Sesiones:** el JWT dura 15 minutos y el refresh token 7 días. Cada refresco entrega un token nuevo;
+  si se presenta uno ya rotado, se asume que fue copiado y se cierran todas las sesiones del usuario. En la
+  base solo se guarda el hash SHA-256.
+- **Usuarios:** desactivar una cuenta o cambiar su contraseña cierra sus sesiones. El JWT ya emitido sigue
+  valiendo hasta que expira (15 minutos como máximo). Un administrador no puede desactivarse a sí mismo.
+- **Stock:** las compras son la forma de reponer con historial. `PUT /api/libros/{id}` sigue permitiendo
+  corregir el stock tras un inventario físico.
 - **Precio histórico:** cada detalle guarda el precio del momento de la venta.
 - **Baja lógica:** un libro dado de baja no se lista ni se vende, pero el historial lo conserva.
 - **Fechas:** se guardan en UTC; los reportes interpretan los días en hora de Bolivia (UTC-4).
 - **Seguridad:** autenticación obligatoria por defecto, contraseñas con hash PBKDF2, el login no revela
-  si el correo existe y está limitado a 10 intentos por minuto por IP.
+  si el correo existe. Login, refresh, logout y cambio de contraseña comparten un límite de 10 peticiones
+  por minuto por IP.
 
 ## Próximos pasos
 
-- Gestión de usuarios (alta, cambio de contraseña) y tokens de refresco.
-- Compras a proveedores y ofertas por libro.
+- Ofertas por libro y anulación de ventas y compras.
 - TLS mediante un proxy inverso para despliegue público.
 - Integración continua con GitHub Actions.
 

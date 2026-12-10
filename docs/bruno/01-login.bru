@@ -16,4 +16,5 @@ body:json {
 
 script:post-response {
   bru.setEnvVar("token", res.body.token);
+  bru.setEnvVar("refreshToken", res.body.refreshToken);
 }

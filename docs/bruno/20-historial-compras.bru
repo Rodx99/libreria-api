@@ -1,0 +1,15 @@
+meta {
+  name: 20-historial-compras
+  type: http
+  seq: 20
+}
+
+get {
+  url: {{baseUrl}}/api/compras?page=1
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

@@ -1,4 +1,5 @@
 using FluentValidation;
+using Libreria.Domain;
 
 namespace Libreria.Application;
 
@@ -80,5 +81,81 @@ public sealed class CrearClienteValidator : AbstractValidator<CrearClienteReques
         RuleFor(x => x.Nombre).NotEmpty().MaximumLength(150);
         RuleFor(x => x.Correo).EmailAddress().MaximumLength(200).When(x => !string.IsNullOrEmpty(x.Correo));
         RuleFor(x => x.Telefono).MaximumLength(30);
+    }
+}
+
+public static class ReglasPassword
+{
+    public const int Minimo = 12;
+    public const int Maximo = 128;
+
+    public static IRuleBuilderOptions<T, string> PasswordSegura<T>(this IRuleBuilder<T, string> regla) =>
+        regla.NotEmpty().Length(Minimo, Maximo);
+}
+
+public sealed class RefreshValidator : AbstractValidator<RefreshRequest>
+{
+    public RefreshValidator() => RuleFor(x => x.RefreshToken).NotEmpty().MaximumLength(200);
+}
+
+public sealed class CrearUsuarioValidator : AbstractValidator<CrearUsuarioRequest>
+{
+    public CrearUsuarioValidator()
+    {
+        RuleFor(x => x.Correo).NotEmpty().EmailAddress().MaximumLength(200);
+        RuleFor(x => x.Nombre).NotEmpty().MaximumLength(150);
+        RuleFor(x => x.Rol).Must(r => r is Roles.Admin or Roles.Vendedor)
+            .WithMessage($"El rol debe ser {Roles.Admin} o {Roles.Vendedor}.");
+        RuleFor(x => x.Password).PasswordSegura();
+    }
+}
+
+public sealed class CambiarPasswordValidator : AbstractValidator<CambiarPasswordRequest>
+{
+    public CambiarPasswordValidator()
+    {
+        RuleFor(x => x.PasswordActual).NotEmpty().MaximumLength(ReglasPassword.Maximo);
+        RuleFor(x => x.PasswordNueva).PasswordSegura().NotEqual(x => x.PasswordActual)
+            .WithMessage("La contraseña nueva debe ser distinta de la actual.");
+    }
+}
+
+public sealed class RestablecerPasswordValidator : AbstractValidator<RestablecerPasswordRequest>
+{
+    public RestablecerPasswordValidator() => RuleFor(x => x.PasswordNueva).PasswordSegura();
+}
+
+public sealed class CrearProveedorValidator : AbstractValidator<CrearProveedorRequest>
+{
+    public CrearProveedorValidator()
+    {
+        RuleFor(x => x.Nombre).NotEmpty().MaximumLength(150);
+        RuleFor(x => x.Correo).EmailAddress().MaximumLength(200).When(x => !string.IsNullOrEmpty(x.Correo));
+        RuleFor(x => x.Telefono).MaximumLength(30);
+    }
+}
+
+public sealed class RegistrarCompraValidator : AbstractValidator<RegistrarCompraRequest>
+{
+    public RegistrarCompraValidator()
+    {
+        RuleFor(x => x.ProveedorId).GreaterThan(0);
+        RuleFor(x => x.Lineas).NotEmpty().Must(l => l is null || l.Count <= 100)
+            .WithMessage("Máximo 100 líneas por compra.");
+        RuleForEach(x => x.Lineas).NotNull().ChildRules(linea =>
+        {
+            linea.RuleFor(l => l.LibroId).GreaterThan(0);
+            linea.RuleFor(l => l.Cantidad).InclusiveBetween(1, 10_000);
+            linea.RuleFor(l => l.CostoUnitario).GreaterThan(0).PrecisionScale(10, 2, true);
+        });
+    }
+}
+
+public sealed class FiltroComprasValidator : AbstractValidator<FiltroCompras>
+{
+    public FiltroComprasValidator()
+    {
+        RuleFor(x => x.Page).InclusiveBetween(1, 100_000);
+        RuleFor(x => x.PageSize).InclusiveBetween(1, FiltroLibrosValidator.MaxPageSize);
     }
 }

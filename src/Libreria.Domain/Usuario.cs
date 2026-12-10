@@ -15,6 +15,7 @@ public sealed class Usuario
         Correo = correo;
         Nombre = nombre;
         Rol = rol;
+        Activo = true;
     }
 
     public int Id { get; private set; }
@@ -23,5 +24,9 @@ public sealed class Usuario
     public string Rol { get; private set; } = Roles.Vendedor;
     public string PasswordHash { get; private set; } = "";
 
+    public bool Activo { get; private set; }
+
+    public void Activar() => Activo = true;
+    public void Desactivar() => Activo = false;
     public void EstablecerPasswordHash(string hash) => PasswordHash = hash;
 }

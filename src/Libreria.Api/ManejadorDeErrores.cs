@@ -17,7 +17,7 @@ internal sealed class ManejadorDeErrores(IProblemDetailsService problemas) : IEx
                 .GroupBy(e => e.PropertyName)
                 .ToDictionary(g => g.Key, g => g.Select(e => e.ErrorMessage).ToArray()))
             { Status = StatusCodes.Status400BadRequest },
-            CredencialesInvalidasException => Crear(StatusCodes.Status401Unauthorized, error),
+            CredencialesInvalidasException or SesionInvalidaException => Crear(StatusCodes.Status401Unauthorized, error),
             NoEncontradoException => Crear(StatusCodes.Status404NotFound, error),
             ConflictoException => Crear(StatusCodes.Status409Conflict, error),
             ReglaNegocioException => Crear(StatusCodes.Status422UnprocessableEntity, error),

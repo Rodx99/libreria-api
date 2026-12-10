@@ -20,6 +20,9 @@ public static class DependencyInjection
         .AddScoped<ICatalogoRepository, CatalogoRepository>()
         .AddScoped<IUsuarioRepository, UsuarioRepository>()
         .AddScoped<IReporteRepository, ReporteRepository>()
+        .AddScoped<IRefreshTokenRepository, RefreshTokenRepository>()
+        .AddScoped<IProveedorRepository, ProveedorRepository>()
+        .AddScoped<ICompraRepository, CompraRepository>()
         .AddSingleton<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>()
         .AddSingleton<IPasswordService, PasswordService>();
 }

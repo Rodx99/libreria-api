@@ -40,6 +40,32 @@ public interface ICatalogoRepository
 public interface IUsuarioRepository
 {
     Task<Usuario?> ObtenerPorCorreoAsync(string correo, CancellationToken ct);
+    Task<Usuario?> ObtenerAsync(int id, CancellationToken ct);
+    Task<IReadOnlyList<Usuario>> ListarAsync(CancellationToken ct);
+    void Agregar(Usuario usuario);
+}
+
+public interface IRefreshTokenRepository
+{
+    Task<RefreshToken?> ObtenerPorHashAsync(string hash, CancellationToken ct);
+    Task<IReadOnlyList<RefreshToken>> SinRevocarAsync(int usuarioId, CancellationToken ct);
+    Task EliminarExpiradosAsync(int usuarioId, DateTime ahoraUtc, CancellationToken ct);
+    void Agregar(RefreshToken token);
+}
+
+public interface IProveedorRepository
+{
+    Task<bool> ExisteAsync(int id, CancellationToken ct);
+    Task<bool> ExisteNombreAsync(string nombre, CancellationToken ct);
+    Task<IReadOnlyList<Proveedor>> ListarAsync(CancellationToken ct);
+    void Agregar(Proveedor proveedor);
+}
+
+public interface ICompraRepository
+{
+    Task<Compra?> ObtenerAsync(int id, CancellationToken ct);
+    Task<PaginaResult<Compra>> BuscarAsync(FiltroCompras filtro, CancellationToken ct);
+    void Agregar(Compra compra);
 }
 
 public interface IReporteRepository
@@ -57,10 +83,11 @@ public interface IUnitOfWork
 
 public interface IPasswordService
 {
+    string Hash(Usuario usuario, string password);
     bool Verificar(Usuario usuario, string password);
 }
 
 public interface ITokenService
 {
-    TokenResponse Crear(Usuario usuario);
+    AccessToken Crear(Usuario usuario);
 }

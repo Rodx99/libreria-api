@@ -94,6 +94,63 @@ internal sealed class UsuarioRepository(LibreriaDbContext db) : IUsuarioReposito
 {
     public Task<Usuario?> ObtenerPorCorreoAsync(string correo, CancellationToken ct) =>
         db.Usuarios.FirstOrDefaultAsync(u => u.Correo == correo, ct);
+
+    public Task<Usuario?> ObtenerAsync(int id, CancellationToken ct) =>
+        db.Usuarios.FirstOrDefaultAsync(u => u.Id == id, ct);
+
+    public async Task<IReadOnlyList<Usuario>> ListarAsync(CancellationToken ct) =>
+        await db.Usuarios.AsNoTracking().OrderBy(u => u.Correo).Take(200).ToListAsync(ct);
+
+    public void Agregar(Usuario usuario) => db.Usuarios.Add(usuario);
+}
+
+internal sealed class RefreshTokenRepository(LibreriaDbContext db) : IRefreshTokenRepository
+{
+    public Task<RefreshToken?> ObtenerPorHashAsync(string hash, CancellationToken ct) =>
+        db.RefreshTokens.FirstOrDefaultAsync(t => t.Hash == hash, ct);
+
+    public async Task<IReadOnlyList<RefreshToken>> SinRevocarAsync(int usuarioId, CancellationToken ct) =>
+        await db.RefreshTokens.Where(t => t.UsuarioId == usuarioId && t.RevocadoUtc == null).ToListAsync(ct);
+
+    public Task EliminarExpiradosAsync(int usuarioId, DateTime ahoraUtc, CancellationToken ct) =>
+        db.RefreshTokens.Where(t => t.UsuarioId == usuarioId && t.ExpiraUtc <= ahoraUtc).ExecuteDeleteAsync(ct);
+
+    public void Agregar(RefreshToken token) => db.RefreshTokens.Add(token);
+}
+
+internal sealed class ProveedorRepository(LibreriaDbContext db) : IProveedorRepository
+{
+    public Task<bool> ExisteAsync(int id, CancellationToken ct) => db.Proveedores.AnyAsync(p => p.Id == id, ct);
+
+    public Task<bool> ExisteNombreAsync(string nombre, CancellationToken ct) =>
+        db.Proveedores.AnyAsync(p => p.Nombre.ToLower() == nombre.ToLower(), ct);
+
+    public async Task<IReadOnlyList<Proveedor>> ListarAsync(CancellationToken ct) =>
+        await db.Proveedores.AsNoTracking().OrderBy(p => p.Nombre).Take(200).ToListAsync(ct);
+
+    public void Agregar(Proveedor proveedor) => db.Proveedores.Add(proveedor);
+}
+
+internal sealed class CompraRepository(LibreriaDbContext db) : ICompraRepository
+{
+    private IQueryable<Compra> Completas =>
+        db.Compras.Include(c => c.Proveedor).Include(c => c.Detalles).ThenInclude(d => d.Libro);
+
+    public Task<Compra?> ObtenerAsync(int id, CancellationToken ct) => Completas.FirstOrDefaultAsync(c => c.Id == id, ct);
+
+    public async Task<PaginaResult<Compra>> BuscarAsync(FiltroCompras f, CancellationToken ct)
+    {
+        var consulta = Completas.AsNoTracking();
+        if (f.ProveedorId is { } proveedorId) consulta = consulta.Where(c => c.ProveedorId == proveedorId);
+
+        var total = await consulta.CountAsync(ct);
+        var items = await consulta.OrderByDescending(c => c.Fecha).ThenByDescending(c => c.Id)
+            .Skip((f.Page - 1) * f.PageSize).Take(f.PageSize).ToListAsync(ct);
+
+        return new(items, total, f.Page, f.PageSize);
+    }
+
+    public void Agregar(Compra compra) => db.Compras.Add(compra);
 }
 
 internal sealed class ReporteRepository(LibreriaDbContext db) : IReporteRepository

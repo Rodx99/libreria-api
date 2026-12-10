@@ -1,0 +1,19 @@
+meta {
+  name: 15-crear-usuario
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{baseUrl}}/api/usuarios
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  { "correo": "nuevo@libreria.local", "nombre": "Nuevo vendedor", "rol": "Vendedor", "password": "cambia-esta-clave-123" }
+}

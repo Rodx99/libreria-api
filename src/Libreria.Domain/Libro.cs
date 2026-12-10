@@ -51,5 +51,13 @@ public sealed class Libro
         Stock -= cantidad;
     }
 
+    public void ReponerStock(int cantidad)
+    {
+        if (cantidad <= 0) throw new ReglaNegocioException("La cantidad debe ser mayor que cero.");
+        if (cantidad > int.MaxValue - Stock) throw new ReglaNegocioException("El stock resultante es demasiado grande.");
+
+        Stock += cantidad;
+    }
+
     public void DarDeBaja() => Activo = false;
 }

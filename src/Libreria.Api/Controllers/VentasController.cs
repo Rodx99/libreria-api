@@ -14,8 +14,7 @@ public sealed class VentasController(VentaService ventas) : ControllerBase
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Registrar(RegistrarVentaRequest request, CancellationToken ct)
     {
-        var usuarioId = int.Parse(User.FindFirst("sub")!.Value);
-        var venta = await ventas.RegistrarAsync(request, usuarioId, ct);
+        var venta = await ventas.RegistrarAsync(request, User.Id(), ct);
         return CreatedAtAction(nameof(Obtener), new { id = venta.Id }, venta);
     }
 

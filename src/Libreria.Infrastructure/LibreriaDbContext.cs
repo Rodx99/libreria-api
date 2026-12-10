@@ -16,6 +16,10 @@ public sealed class LibreriaDbContext(DbContextOptions<LibreriaDbContext> option
     public DbSet<Venta> Ventas => Set<Venta>();
     public DbSet<DetalleVenta> DetallesVenta => Set<DetalleVenta>();
 
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<Proveedor> Proveedores => Set<Proveedor>();
+    public DbSet<Compra> Compras => Set<Compra>();
+
     public async Task GuardarCambiosAsync(CancellationToken ct)
     {
         try
@@ -58,6 +62,40 @@ public sealed class LibreriaDbContext(DbContextOptions<LibreriaDbContext> option
             e.Property(x => x.Nombre).HasMaxLength(150);
             e.Property(x => x.Rol).HasMaxLength(20);
             e.HasIndex(x => x.Correo).IsUnique();
+        });
+
+        b.Entity<RefreshToken>(e =>
+        {
+            e.Property(x => x.Hash).HasMaxLength(64);
+            e.HasIndex(x => x.Hash).IsUnique();
+            e.HasOne<Usuario>().WithMany().HasForeignKey(x => x.UsuarioId).OnDelete(DeleteBehavior.Cascade);
+            // Dos refrescos simultáneos del mismo token: solo uno puede rotarlo.
+            e.Property<uint>("Version").IsRowVersion();
+        });
+
+        b.Entity<Proveedor>(e =>
+        {
+            e.Property(x => x.Nombre).HasMaxLength(150);
+            e.Property(x => x.Correo).HasMaxLength(200);
+            e.Property(x => x.Telefono).HasMaxLength(30);
+            e.HasIndex(x => x.Nombre).IsUnique();
+        });
+
+        b.Entity<Compra>(e =>
+        {
+            e.Property(x => x.Total).HasPrecision(18, 2);
+            e.HasIndex(x => x.Fecha);
+            e.HasOne<Usuario>().WithMany().HasForeignKey(x => x.UsuarioId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Proveedor).WithMany().HasForeignKey(x => x.ProveedorId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(x => x.Detalles).WithOne().HasForeignKey(x => x.CompraId);
+        });
+
+        b.Entity<DetalleCompra>(e =>
+        {
+            e.ToTable("DetallesCompra");
+            e.Property(x => x.CostoUnitario).HasPrecision(10, 2);
+            e.Ignore(x => x.Subtotal);
+            e.HasOne(x => x.Libro).WithMany().HasForeignKey(x => x.LibroId).OnDelete(DeleteBehavior.Restrict);
         });
 
         b.Entity<Libro>(e =>

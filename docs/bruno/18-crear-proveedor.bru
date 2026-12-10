@@ -1,0 +1,19 @@
+meta {
+  name: 18-crear-proveedor
+  type: http
+  seq: 18
+}
+
+post {
+  url: {{baseUrl}}/api/proveedores
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  { "nombre": "Distribuidora Andina", "correo": "ventas@example.com" }
+}

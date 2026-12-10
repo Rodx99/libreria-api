@@ -1,0 +1,15 @@
+meta {
+  name: 22-logout
+  type: http
+  seq: 22
+}
+
+post {
+  url: {{baseUrl}}/api/auth/logout
+  body: json
+  auth: none
+}
+
+body:json {
+  { "refreshToken": "{{refreshToken}}" }
+}

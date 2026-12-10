@@ -15,14 +15,15 @@ public sealed class JwtOptions
     public string Key { get; init; } = "";
     public string Issuer { get; init; } = "libreria-api";
     public string Audience { get; init; } = "libreria-clientes";
-    public int MinutosDeVida { get; init; } = 60;
+    /// <summary>Corta a propósito: un usuario desactivado pierde el acceso como mucho en este tiempo.</summary>
+    public int MinutosDeVida { get; init; } = 15;
 
     public SymmetricSecurityKey ClaveSimetrica() => new(Encoding.UTF8.GetBytes(Key));
 }
 
 internal sealed class TokenService(IOptions<JwtOptions> opciones, TimeProvider reloj) : ITokenService
 {
-    public TokenResponse Crear(Usuario usuario)
+    public AccessToken Crear(Usuario usuario)
     {
         var jwt = opciones.Value;
         var ahora = reloj.GetUtcNow().UtcDateTime;
@@ -44,6 +45,6 @@ internal sealed class TokenService(IOptions<JwtOptions> opciones, TimeProvider r
             SigningCredentials = new SigningCredentials(jwt.ClaveSimetrica(), SecurityAlgorithms.HmacSha256)
         });
 
-        return new(token, expira, usuario.Rol);
+        return new(token, expira);
     }
 }

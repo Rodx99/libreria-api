@@ -1,0 +1,19 @@
+meta {
+  name: 19-registrar-compra
+  type: http
+  seq: 19
+}
+
+post {
+  url: {{baseUrl}}/api/compras
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  { "proveedorId": 1, "lineas": [ { "libroId": 3, "cantidad": 10, "costoUnitario": 40 } ] }
+}
