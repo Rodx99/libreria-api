@@ -1,0 +1,19 @@
+meta {
+  name: 08-registrar-venta
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/ventas
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  { "clienteId": 1, "metodoPago": "Qr", "lineas": [ { "libroId": 2, "cantidad": 2 } ] }
+}

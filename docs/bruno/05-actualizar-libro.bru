@@ -1,0 +1,19 @@
+meta {
+  name: 05-actualizar-libro
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/api/libros/1
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  { "isbn": "9780000000011", "titulo": "Mero cristianismo", "editorial": "Rayo", "precio": 95, "stock": 12, "stockMinimo": 3, "categoriaId": 2, "autorId": 1 }
+}

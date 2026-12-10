@@ -1,0 +1,15 @@
+meta {
+  name: 10-reporte-ventas
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/api/reportes/ventas?desde=2026-01-01&hasta=2026-12-31
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

@@ -1,0 +1,15 @@
+meta {
+  name: 02-listar-libros
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/libros?q=principito&page=1
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

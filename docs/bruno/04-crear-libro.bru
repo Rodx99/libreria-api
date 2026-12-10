@@ -1,0 +1,19 @@
+meta {
+  name: 04-crear-libro
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/libros
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  { "isbn": "9780000000042", "titulo": "Cartas del diablo a su sobrino", "editorial": "Rayo", "precio": 75, "stock": 8, "stockMinimo": 2, "categoriaId": 2, "autorId": 1 }
+}

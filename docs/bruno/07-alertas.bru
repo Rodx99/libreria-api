@@ -1,0 +1,15 @@
+meta {
+  name: 07-alertas
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/inventario/alertas
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
