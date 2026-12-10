@@ -19,7 +19,7 @@ public class ApiTests(ApiFactory api) : IClassFixture<ApiFactory>
     {
         var isbn = Random.Shared.NextInt64(1_000_000_000_000, 9_999_999_999_999).ToString();
         var r = await admin.PostAsJsonAsync("/api/libros",
-            new GuardarLibroRequest(isbn, titulo ?? $"Libro {isbn}", "Editorial", precio, stock, 1, 1, 1));
+            new CrearLibroRequest(isbn, titulo ?? $"Libro {isbn}", "Editorial", precio, stock, 1, 1, 1));
         return await LeerAsync<LibroResponse>(r);
     }
 
@@ -51,7 +51,7 @@ public class ApiTests(ApiFactory api) : IClassFixture<ApiFactory>
         var vendedor = await api.ClienteVendedorAsync();
 
         var crear = await vendedor.PostAsJsonAsync("/api/libros",
-            new GuardarLibroRequest("9781111111111", "X", "Y", 10, 1, 1, 1, 1));
+            new CrearLibroRequest("9781111111111", "X", "Y", 10, 1, 1, 1, 1));
         var reporte = await vendedor.GetAsync("/api/reportes/top-libros");
 
         Assert.Equal(HttpStatusCode.Forbidden, crear.StatusCode);
@@ -69,12 +69,29 @@ public class ApiTests(ApiFactory api) : IClassFixture<ApiFactory>
         Assert.Equal(libro.Id, Assert.Single(busqueda.Items).Id);
 
         var actualizado = await LeerAsync<LibroResponse>(await admin.PutAsJsonAsync($"/api/libros/{libro.Id}",
-            new GuardarLibroRequest(libro.Isbn, "Nuevo título", "Editorial", 45, 5, 1, 1, 1)));
+            new ActualizarLibroRequest(libro.Isbn, "Nuevo título", "Editorial", 45, 1, 1, 1)));
         Assert.Equal("Nuevo título", actualizado.Titulo);
 
         Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync($"/api/libros/{libro.Id}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync($"/api/libros/{libro.Id}")).StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, (await VenderAsync(admin, libro.Id, 1)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Editar_un_libro_no_cambia_el_stock()
+    {
+        var admin = await api.ClienteAdminAsync();
+        var libro = await CrearLibroAsync(admin, stock: 5);
+        var json = $$"""
+            {"isbn":"{{libro.Isbn}}","titulo":"Otro","editorial":"E","precio":30,"stock":999,
+             "stockMinimo":2,"categoriaId":1,"autorId":1}
+            """;
+
+        var actualizado = await LeerAsync<LibroResponse>(await admin.PutAsync($"/api/libros/{libro.Id}",
+            new StringContent(json, System.Text.Encoding.UTF8, "application/json")));
+
+        Assert.Equal(5, actualizado.Stock);
+        Assert.Equal(2, actualizado.StockMinimo);
     }
 
     [Fact]
@@ -84,9 +101,9 @@ public class ApiTests(ApiFactory api) : IClassFixture<ApiFactory>
         var libro = await CrearLibroAsync(admin, stock: 1);
 
         var invalido = await admin.PostAsJsonAsync("/api/libros",
-            new GuardarLibroRequest("abc", "", "E", -1, -1, 0, 1, 1));
+            new CrearLibroRequest("abc", "", "E", -1, -1, 0, 1, 1));
         var repetido = await admin.PostAsJsonAsync("/api/libros",
-            new GuardarLibroRequest(libro.Isbn, "Otro", "E", 10, 1, 0, 1, 1));
+            new CrearLibroRequest(libro.Isbn, "Otro", "E", 10, 1, 0, 1, 1));
         var lineaNula = await admin.PostAsync("/api/ventas", new StringContent(
             """{"metodoPago":"Efectivo","lineas":[null]}""", System.Text.Encoding.UTF8, "application/json"));
 

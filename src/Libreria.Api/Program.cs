@@ -39,6 +39,17 @@ services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
             NameClaimType = "email",
             RoleClaimType = "role"
         };
+        // Un JWT firmado no basta: si el usuario fue desactivado, el token deja de valer en ese momento.
+        o.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async ctx =>
+            {
+                var usuarios = ctx.HttpContext.RequestServices.GetRequiredService<IUsuarioRepository>();
+                var activo = int.TryParse(ctx.Principal?.FindFirst("sub")?.Value, out var id)
+                    && await usuarios.EstaActivoAsync(id, ctx.HttpContext.RequestAborted);
+                if (!activo) ctx.Fail("La cuenta está desactivada.");
+            }
+        };
     });
 
 // Todo exige token salvo lo marcado con [AllowAnonymous].

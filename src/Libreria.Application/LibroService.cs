@@ -7,7 +7,8 @@ public sealed class LibroService(
     ILibroRepository libros,
     ICatalogoRepository catalogo,
     IUnitOfWork uow,
-    IValidator<GuardarLibroRequest> validadorLibro,
+    IValidator<CrearLibroRequest> validadorAlta,
+    IValidator<ActualizarLibroRequest> validadorEdicion,
     IValidator<FiltroLibros> validadorFiltro)
 {
     public async Task<PaginaResult<LibroResponse>> BuscarAsync(FiltroLibros filtro, CancellationToken ct)
@@ -23,9 +24,10 @@ public sealed class LibroService(
     public async Task<IReadOnlyList<LibroResponse>> AlertasAsync(CancellationToken ct) =>
         (await libros.BajoStockAsync(ct)).Select(LibroResponse.De).ToList();
 
-    public async Task<LibroResponse> CrearAsync(GuardarLibroRequest r, CancellationToken ct)
+    public async Task<LibroResponse> CrearAsync(CrearLibroRequest r, CancellationToken ct)
     {
-        await ValidarAsync(r, null, ct);
+        await validadorAlta.ValidateAndThrowAsync(r, ct);
+        await ValidarReferenciasAsync(r, null, ct);
         var libro = new Libro(r.Isbn, r.Titulo.Trim(), r.Editorial.Trim(), r.Precio, r.Stock, r.StockMinimo,
             r.CategoriaId, r.AutorId);
         libros.Agregar(libro);
@@ -33,11 +35,12 @@ public sealed class LibroService(
         return await ObtenerAsync(libro.Id, ct);
     }
 
-    public async Task<LibroResponse> ActualizarAsync(int id, GuardarLibroRequest r, CancellationToken ct)
+    public async Task<LibroResponse> ActualizarAsync(int id, ActualizarLibroRequest r, CancellationToken ct)
     {
         var libro = await BuscarPorIdAsync(id, ct);
-        await ValidarAsync(r, id, ct);
-        libro.Actualizar(r.Isbn, r.Titulo.Trim(), r.Editorial.Trim(), r.Precio, r.Stock, r.StockMinimo,
+        await validadorEdicion.ValidateAndThrowAsync(r, ct);
+        await ValidarReferenciasAsync(r, id, ct);
+        libro.Actualizar(r.Isbn, r.Titulo.Trim(), r.Editorial.Trim(), r.Precio, r.StockMinimo,
             r.CategoriaId, r.AutorId);
         await uow.GuardarCambiosAsync(ct);
         return await ObtenerAsync(id, ct);
@@ -54,9 +57,8 @@ public sealed class LibroService(
     private async Task<Libro> BuscarPorIdAsync(int id, CancellationToken ct) =>
         await libros.ObtenerAsync(id, ct) ?? throw new NoEncontradoException($"No existe el libro {id}.");
 
-    private async Task ValidarAsync(GuardarLibroRequest r, int? id, CancellationToken ct)
+    private async Task ValidarReferenciasAsync(IDatosLibro r, int? id, CancellationToken ct)
     {
-        await validadorLibro.ValidateAndThrowAsync(r, ct);
         if (!await catalogo.ExisteCategoriaAsync(r.CategoriaId, ct))
             throw new NoEncontradoException($"No existe la categoría {r.CategoriaId}.");
         if (!await catalogo.ExisteAutorAsync(r.AutorId, ct))

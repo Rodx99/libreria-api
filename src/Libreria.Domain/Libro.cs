@@ -7,7 +7,10 @@ public sealed class Libro
     public Libro(string isbn, string titulo, string editorial, decimal precio, int stock,
         int stockMinimo, int categoriaId, int autorId)
     {
-        Actualizar(isbn, titulo, editorial, precio, stock, stockMinimo, categoriaId, autorId);
+        if (stock < 0) throw new ReglaNegocioException("El stock no puede ser negativo.");
+
+        Actualizar(isbn, titulo, editorial, precio, stockMinimo, categoriaId, autorId);
+        Stock = stock;
         Activo = true;
     }
 
@@ -26,17 +29,17 @@ public sealed class Libro
 
     public bool BajoStock => Stock <= StockMinimo;
 
-    public void Actualizar(string isbn, string titulo, string editorial, decimal precio, int stock,
+    /// <summary>Cambia los datos del libro. El stock solo se mueve con ventas y compras.</summary>
+    public void Actualizar(string isbn, string titulo, string editorial, decimal precio,
         int stockMinimo, int categoriaId, int autorId)
     {
         if (precio <= 0) throw new ReglaNegocioException("El precio debe ser mayor que cero.");
-        if (stock < 0 || stockMinimo < 0) throw new ReglaNegocioException("El stock no puede ser negativo.");
+        if (stockMinimo < 0) throw new ReglaNegocioException("El stock mínimo no puede ser negativo.");
 
         Isbn = isbn;
         Titulo = titulo;
         Editorial = editorial;
         Precio = precio;
-        Stock = stock;
         StockMinimo = stockMinimo;
         CategoriaId = categoriaId;
         AutorId = autorId;

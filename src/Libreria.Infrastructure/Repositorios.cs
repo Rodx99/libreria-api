@@ -98,6 +98,9 @@ internal sealed class UsuarioRepository(LibreriaDbContext db) : IUsuarioReposito
     public Task<Usuario?> ObtenerAsync(int id, CancellationToken ct) =>
         db.Usuarios.FirstOrDefaultAsync(u => u.Id == id, ct);
 
+    public Task<bool> EstaActivoAsync(int id, CancellationToken ct) =>
+        db.Usuarios.AnyAsync(u => u.Id == id && u.Activo, ct);
+
     public async Task<IReadOnlyList<Usuario>> ListarAsync(CancellationToken ct) =>
         await db.Usuarios.AsNoTracking().OrderBy(u => u.Correo).Take(200).ToListAsync(ct);
 

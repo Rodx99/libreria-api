@@ -6,8 +6,25 @@ public sealed record PaginaResult<T>(IReadOnlyList<T> Items, int Total, int Page
 
 public sealed record FiltroLibros(string? Categoria = null, string? Q = null, int Page = 1, int PageSize = 20);
 
-public sealed record GuardarLibroRequest(string Isbn, string Titulo, string Editorial, decimal Precio,
-    int Stock, int StockMinimo, int CategoriaId, int AutorId);
+/// <summary>Datos comunes de un libro, sin el stock.</summary>
+public interface IDatosLibro
+{
+    string Isbn { get; }
+    string Titulo { get; }
+    string Editorial { get; }
+    decimal Precio { get; }
+    int StockMinimo { get; }
+    int CategoriaId { get; }
+    int AutorId { get; }
+}
+
+/// <summary>Alta de un libro con su stock inicial.</summary>
+public sealed record CrearLibroRequest(string Isbn, string Titulo, string Editorial, decimal Precio,
+    int Stock, int StockMinimo, int CategoriaId, int AutorId) : IDatosLibro;
+
+/// <summary>Edición de un libro. No incluye stock: solo lo mueven las ventas y las compras.</summary>
+public sealed record ActualizarLibroRequest(string Isbn, string Titulo, string Editorial, decimal Precio,
+    int StockMinimo, int CategoriaId, int AutorId) : IDatosLibro;
 
 public sealed record LibroResponse(int Id, string Isbn, string Titulo, string Editorial, decimal Precio,
     int Stock, int StockMinimo, bool BajoStock, int CategoriaId, string? Categoria, int AutorId, string? Autor)

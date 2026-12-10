@@ -3,20 +3,33 @@ using Libreria.Domain;
 
 namespace Libreria.Application;
 
-public sealed class GuardarLibroValidator : AbstractValidator<GuardarLibroRequest>
+public sealed class DatosLibroValidator : AbstractValidator<IDatosLibro>
 {
-    public GuardarLibroValidator()
+    public DatosLibroValidator()
     {
         RuleFor(x => x.Isbn).NotEmpty().Matches(@"^(\d{9}[\dX]|\d{13})$")
             .WithMessage("El ISBN debe tener 10 o 13 dígitos, sin guiones.");
         RuleFor(x => x.Titulo).NotEmpty().MaximumLength(200);
         RuleFor(x => x.Editorial).NotEmpty().MaximumLength(120);
         RuleFor(x => x.Precio).GreaterThan(0).PrecisionScale(10, 2, true);
-        RuleFor(x => x.Stock).GreaterThanOrEqualTo(0);
         RuleFor(x => x.StockMinimo).GreaterThanOrEqualTo(0);
         RuleFor(x => x.CategoriaId).GreaterThan(0);
         RuleFor(x => x.AutorId).GreaterThan(0);
     }
+}
+
+public sealed class CrearLibroValidator : AbstractValidator<CrearLibroRequest>
+{
+    public CrearLibroValidator()
+    {
+        Include(new DatosLibroValidator());
+        RuleFor(x => x.Stock).GreaterThanOrEqualTo(0);
+    }
+}
+
+public sealed class ActualizarLibroValidator : AbstractValidator<ActualizarLibroRequest>
+{
+    public ActualizarLibroValidator() => Include(new DatosLibroValidator());
 }
 
 public sealed class FiltroLibrosValidator : AbstractValidator<FiltroLibros>

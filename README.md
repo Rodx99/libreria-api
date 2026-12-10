@@ -125,10 +125,11 @@ dotnet test
 - **Sesiones:** el JWT dura 15 minutos y el refresh token 7 días. Cada refresco entrega un token nuevo;
   si se presenta uno ya rotado, se asume que fue copiado y se cierran todas las sesiones del usuario. En la
   base solo se guarda el hash SHA-256.
-- **Usuarios:** desactivar una cuenta o cambiar su contraseña cierra sus sesiones. El JWT ya emitido sigue
-  valiendo hasta que expira (15 minutos como máximo). Un administrador no puede desactivarse a sí mismo.
-- **Stock:** las compras son la forma de reponer con historial. `PUT /api/libros/{id}` sigue permitiendo
-  corregir el stock tras un inventario físico.
+- **Usuarios:** desactivar una cuenta o cambiar su contraseña cierra sus sesiones. Además, en cada petición
+  se comprueba que el usuario siga activo, así que una cuenta desactivada pierde el acceso al instante aunque
+  su JWT no haya vencido. Un administrador no puede desactivarse a sí mismo.
+- **Stock:** después del alta, el stock solo cambia con ventas (descuentan) y compras (reponen), así cada
+  movimiento queda en el historial. `PUT /api/libros/{id}` edita los datos del libro pero no acepta stock.
 - **Precio histórico:** cada detalle guarda el precio del momento de la venta.
 - **Baja lógica:** un libro dado de baja no se lista ni se vende, pero el historial lo conserva.
 - **Fechas:** se guardan en UTC; los reportes interpretan los días en hora de Bolivia (UTC-4).

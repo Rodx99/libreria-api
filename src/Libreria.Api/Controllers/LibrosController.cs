@@ -21,15 +21,16 @@ public sealed class LibrosController(LibroService libros) : ControllerBase
     [HttpPost]
     [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType<LibroResponse>(StatusCodes.Status201Created)]
-    public async Task<IActionResult> Crear(GuardarLibroRequest request, CancellationToken ct)
+    public async Task<IActionResult> Crear(CrearLibroRequest request, CancellationToken ct)
     {
         var libro = await libros.CrearAsync(request, ct);
         return CreatedAtAction(nameof(Obtener), new { id = libro.Id }, libro);
     }
 
+    /// <summary>Edita los datos del libro. El stock no se toca: cambia solo con ventas y compras.</summary>
     [HttpPut("{id:int}")]
     [Authorize(Roles = Roles.Admin)]
-    public async Task<LibroResponse> Actualizar(int id, GuardarLibroRequest request, CancellationToken ct) =>
+    public async Task<LibroResponse> Actualizar(int id, ActualizarLibroRequest request, CancellationToken ct) =>
         await libros.ActualizarAsync(id, request, ct);
 
     /// <summary>Baja lógica.</summary>

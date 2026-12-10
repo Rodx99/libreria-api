@@ -72,16 +72,20 @@ public class UsuariosSesionesComprasTests(ApiFactory api) : IClassFixture<ApiFac
     }
 
     [Fact]
-    public async Task Desactivar_un_usuario_corta_el_login_y_el_refresco()
+    public async Task Desactivar_un_usuario_corta_el_acceso_al_instante()
     {
         var (usuario, correo) = await CrearVendedorAsync();
         var sesion = await LeerAsync<TokenResponse>(await LoginAsync(correo));
         var admin = await api.ClienteAdminAsync();
         var url = $"/api/usuarios/{usuario.Id}/estado";
 
+        var abierta = Con(sesion);
+        Assert.Equal(HttpStatusCode.OK, (await abierta.GetAsync("/api/libros")).StatusCode);
+
         var r = await admin.PutAsJsonAsync(url, new CambiarEstadoRequest(false));
 
         Assert.Equal(HttpStatusCode.NoContent, r.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await abierta.GetAsync("/api/libros")).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await LoginAsync(correo)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await RefrescarAsync(sesion.RefreshToken)).StatusCode);
 

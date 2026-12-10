@@ -15,7 +15,7 @@ public sealed class JwtOptions
     public string Key { get; init; } = "";
     public string Issuer { get; init; } = "libreria-api";
     public string Audience { get; init; } = "libreria-clientes";
-    /// <summary>Corta a propósito: un usuario desactivado pierde el acceso como mucho en este tiempo.</summary>
+    /// <summary>Corta a propósito: el refresh token renueva la sesión sin volver a pedir la contraseña.</summary>
     public int MinutosDeVida { get; init; } = 15;
 
     public SymmetricSecurityKey ClaveSimetrica() => new(Encoding.UTF8.GetBytes(Key));

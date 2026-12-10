@@ -41,6 +41,7 @@ public interface IUsuarioRepository
 {
     Task<Usuario?> ObtenerPorCorreoAsync(string correo, CancellationToken ct);
     Task<Usuario?> ObtenerAsync(int id, CancellationToken ct);
+    Task<bool> EstaActivoAsync(int id, CancellationToken ct);
     Task<IReadOnlyList<Usuario>> ListarAsync(CancellationToken ct);
     void Agregar(Usuario usuario);
 }
