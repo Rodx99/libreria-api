@@ -1,0 +1,19 @@
+meta {
+  name: 23-ajuste-inventario
+  type: http
+  seq: 23
+}
+
+post {
+  url: {{baseUrl}}/api/inventario/ajustes
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  { "libroId": 2, "cantidad": -1, "motivo": "Danado", "observacion": "Tapa rota" }
+}

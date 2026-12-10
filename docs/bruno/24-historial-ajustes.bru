@@ -1,0 +1,15 @@
+meta {
+  name: 24-historial-ajustes
+  type: http
+  seq: 24
+}
+
+get {
+  url: {{baseUrl}}/api/inventario/ajustes?page=1
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

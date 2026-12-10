@@ -92,3 +92,9 @@ public interface ITokenService
 {
     AccessToken Crear(Usuario usuario);
 }
+
+public interface IAjusteInventarioRepository
+{
+    Task<PaginaResult<AjusteInventario>> BuscarAsync(FiltroAjustes filtro, CancellationToken ct);
+    void Agregar(AjusteInventario ajuste);
+}

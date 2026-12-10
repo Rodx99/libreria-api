@@ -19,6 +19,7 @@ public sealed class LibreriaDbContext(DbContextOptions<LibreriaDbContext> option
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<Proveedor> Proveedores => Set<Proveedor>();
     public DbSet<Compra> Compras => Set<Compra>();
+    public DbSet<AjusteInventario> AjustesInventario => Set<AjusteInventario>();
 
     public async Task GuardarCambiosAsync(CancellationToken ct)
     {
@@ -88,6 +89,16 @@ public sealed class LibreriaDbContext(DbContextOptions<LibreriaDbContext> option
             e.HasOne<Usuario>().WithMany().HasForeignKey(x => x.UsuarioId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.Proveedor).WithMany().HasForeignKey(x => x.ProveedorId).OnDelete(DeleteBehavior.Restrict);
             e.HasMany(x => x.Detalles).WithOne().HasForeignKey(x => x.CompraId);
+        });
+
+        b.Entity<AjusteInventario>(e =>
+        {
+            e.ToTable("AjustesInventario", t => t.HasCheckConstraint("CK_AjustesInventario_Cantidad", "\"Cantidad\" <> 0"));
+            e.Property(x => x.Motivo).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Observacion).HasMaxLength(300);
+            e.HasIndex(x => new { x.LibroId, x.Fecha });
+            e.HasOne(x => x.Libro).WithMany().HasForeignKey(x => x.LibroId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Usuario>().WithMany().HasForeignKey(x => x.UsuarioId).OnDelete(DeleteBehavior.Restrict);
         });
 
         b.Entity<DetalleCompra>(e =>

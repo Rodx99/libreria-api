@@ -156,6 +156,23 @@ internal sealed class CompraRepository(LibreriaDbContext db) : ICompraRepository
     public void Agregar(Compra compra) => db.Compras.Add(compra);
 }
 
+internal sealed class AjusteInventarioRepository(LibreriaDbContext db) : IAjusteInventarioRepository
+{
+    public async Task<PaginaResult<AjusteInventario>> BuscarAsync(FiltroAjustes f, CancellationToken ct)
+    {
+        var consulta = db.AjustesInventario.Include(a => a.Libro).AsNoTracking();
+        if (f.LibroId is { } libroId) consulta = consulta.Where(a => a.LibroId == libroId);
+
+        var total = await consulta.CountAsync(ct);
+        var items = await consulta.OrderByDescending(a => a.Fecha).ThenByDescending(a => a.Id)
+            .Skip((f.Page - 1) * f.PageSize).Take(f.PageSize).ToListAsync(ct);
+
+        return new(items, total, f.Page, f.PageSize);
+    }
+
+    public void Agregar(AjusteInventario ajuste) => db.AjustesInventario.Add(ajuste);
+}
+
 internal sealed class ReporteRepository(LibreriaDbContext db) : IReporteRepository
 {
     public async Task<ResumenVentas> VentasAsync(DateTime desdeUtc, DateTime hastaUtc, CancellationToken ct)

@@ -92,3 +92,12 @@ public sealed record ReporteVentas(DateOnly Desde, DateOnly Hasta, int CantidadV
     decimal Total);
 public sealed record LibroMasVendido(int LibroId, string Titulo, int Unidades, decimal Total);
 public sealed record ClienteFrecuente(int ClienteId, string Nombre, int Compras, decimal Total);
+
+public sealed record RegistrarAjusteRequest(int LibroId, int Cantidad, MotivoAjuste Motivo, string? Observacion);
+public sealed record FiltroAjustes(int? LibroId = null, int Page = 1, int PageSize = 20);
+public sealed record AjusteResponse(int Id, DateTime Fecha, int LibroId, string? Titulo, MotivoAjuste Motivo,
+    int Cantidad, int StockAnterior, int StockNuevo, string? Observacion, int UsuarioId)
+{
+    public static AjusteResponse De(AjusteInventario a) => new(a.Id, a.Fecha, a.LibroId, a.Libro?.Titulo, a.Motivo,
+        a.Cantidad, a.StockAnterior, a.StockNuevo, a.Observacion, a.UsuarioId);
+}

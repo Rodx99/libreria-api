@@ -172,3 +172,28 @@ public sealed class FiltroComprasValidator : AbstractValidator<FiltroCompras>
         RuleFor(x => x.PageSize).InclusiveBetween(1, FiltroLibrosValidator.MaxPageSize);
     }
 }
+
+public sealed class RegistrarAjusteValidator : AbstractValidator<RegistrarAjusteRequest>
+{
+    public const int MaxUnidades = 10_000;
+
+    public RegistrarAjusteValidator()
+    {
+        RuleFor(x => x.LibroId).GreaterThan(0);
+        RuleFor(x => x.Cantidad).NotEqual(0).InclusiveBetween(-MaxUnidades, MaxUnidades);
+        RuleFor(x => x.Motivo).IsInEnum();
+        RuleFor(x => x.Observacion).MaximumLength(300);
+        RuleFor(x => x.Observacion).NotEmpty().When(x => x.Motivo == MotivoAjuste.Otro)
+            .WithMessage("Con el motivo 'Otro' hay que explicar el ajuste.");
+    }
+}
+
+public sealed class FiltroAjustesValidator : AbstractValidator<FiltroAjustes>
+{
+    public FiltroAjustesValidator()
+    {
+        RuleFor(x => x.LibroId).GreaterThan(0).When(x => x.LibroId is not null);
+        RuleFor(x => x.Page).InclusiveBetween(1, 100_000);
+        RuleFor(x => x.PageSize).InclusiveBetween(1, FiltroLibrosValidator.MaxPageSize);
+    }
+}

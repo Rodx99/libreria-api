@@ -218,4 +218,44 @@ public class UsuariosSesionesComprasTests(ApiFactory api) : IClassFixture<ApiFac
         Assert.Equal(HttpStatusCode.NotFound, await Comprar(admin, proveedor.Id, 9999, 1));
         Assert.Equal(HttpStatusCode.BadRequest, await Comprar(admin, proveedor.Id, 1, 0));
     }
+
+    [Fact]
+    public async Task Ajuste_de_inventario_mueve_el_stock_y_queda_en_el_historial()
+    {
+        var admin = await api.ClienteAdminAsync();
+        var antes = await LeerAsync<LibroResponse>(await admin.GetAsync("/api/libros/2"));
+
+        var ajuste = await LeerAsync<AjusteResponse>(await admin.PostAsJsonAsync("/api/inventario/ajustes",
+            new RegistrarAjusteRequest(2, -1, MotivoAjuste.Danado, "Tapa rota"), ApiFactory.Json));
+
+        var despues = await LeerAsync<LibroResponse>(await admin.GetAsync("/api/libros/2"));
+        var historial = await LeerAsync<PaginaResult<AjusteResponse>>(
+            await admin.GetAsync("/api/inventario/ajustes?libroId=2"));
+
+        Assert.Equal(antes.Stock - 1, despues.Stock);
+        Assert.Equal(antes.Stock, ajuste.StockAnterior);
+        Assert.Equal(despues.Stock, ajuste.StockNuevo);
+        Assert.Equal(MotivoAjuste.Danado, ajuste.Motivo);
+        Assert.Contains(historial.Items, a => a.Id == ajuste.Id && a.Observacion == "Tapa rota");
+    }
+
+    [Fact]
+    public async Task Ajustes_validan_datos_reglas_y_rol()
+    {
+        var admin = await api.ClienteAdminAsync();
+        var vendedor = await api.ClienteVendedorAsync();
+
+        async Task<HttpStatusCode> Ajustar(HttpClient c, int libroId, int cantidad, MotivoAjuste motivo,
+            string? observacion = null) =>
+            (await c.PostAsJsonAsync("/api/inventario/ajustes",
+                new RegistrarAjusteRequest(libroId, cantidad, motivo, observacion), ApiFactory.Json)).StatusCode;
+
+        Assert.Equal(HttpStatusCode.Forbidden, await Ajustar(vendedor, 1, -1, MotivoAjuste.Perdida));
+        Assert.Equal(HttpStatusCode.Forbidden, (await vendedor.GetAsync("/api/inventario/ajustes")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, await Ajustar(admin, 1, 0, MotivoAjuste.ConteoFisico));
+        Assert.Equal(HttpStatusCode.BadRequest, await Ajustar(admin, 1, -1, MotivoAjuste.Otro));
+        Assert.Equal(HttpStatusCode.NotFound, await Ajustar(admin, 9999, -1, MotivoAjuste.Perdida));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, await Ajustar(admin, 1, 2, MotivoAjuste.Perdida));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, await Ajustar(admin, 1, -100_00, MotivoAjuste.Perdida));
+    }
 }

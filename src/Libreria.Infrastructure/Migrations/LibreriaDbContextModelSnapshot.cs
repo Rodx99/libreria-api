@@ -22,6 +22,53 @@ namespace Libreria.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Libreria.Domain.AjusteInventario", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("LibroId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Motivo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Observacion")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int>("StockAnterior")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StockNuevo")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.HasIndex("LibroId", "Fecha");
+
+                    b.ToTable("AjustesInventario", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AjustesInventario_Cantidad", "\"Cantidad\" <> 0");
+                        });
+                });
+
             modelBuilder.Entity("Libreria.Domain.Autor", b =>
                 {
                     b.Property<int>("Id")
@@ -393,6 +440,23 @@ namespace Libreria.Infrastructure.Migrations
                     b.HasIndex("UsuarioId");
 
                     b.ToTable("Ventas");
+                });
+
+            modelBuilder.Entity("Libreria.Domain.AjusteInventario", b =>
+                {
+                    b.HasOne("Libreria.Domain.Libro", "Libro")
+                        .WithMany()
+                        .HasForeignKey("LibroId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Libreria.Domain.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Libro");
                 });
 
             modelBuilder.Entity("Libreria.Domain.Compra", b =>

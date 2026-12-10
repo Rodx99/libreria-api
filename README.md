@@ -1,8 +1,8 @@
 # Librería API
 
 API REST de inventario y ventas para una librería pequeña, hecha con ASP.NET Core y PostgreSQL.
-Registra ventas y compras a proveedores moviendo el stock en una sola transacción, avisa cuando un libro
-está por agotarse, entrega reportes y gestiona usuarios y sesiones.
+Registra ventas, compras a proveedores y ajustes de inventario moviendo el stock en una sola transacción,
+avisa cuando un libro está por agotarse, entrega reportes y gestiona usuarios y sesiones.
 
 ![Documentación Swagger](docs/swagger.png)
 
@@ -37,6 +37,8 @@ erDiagram
   Libro ||--o{ DetalleCompra : repone
   Usuario ||--o{ Compra : registra
   Usuario ||--o{ RefreshToken : mantiene
+  Libro ||--o{ AjusteInventario : corrige
+  Usuario ||--o{ AjusteInventario : registra
 ```
 
 ## Requisitos
@@ -94,6 +96,8 @@ Todo requiere token salvo `login`, `refresh`, `logout` y `/health`.
 | POST | `/api/compras` | Admin | Registra una compra y repone stock |
 | GET | `/api/compras?proveedorId=&page=&pageSize=` | Admin | Historial de compras |
 | GET | `/api/compras/{id}` | Admin | Detalle de una compra |
+| POST | `/api/inventario/ajustes` | Admin | Corrige stock por daño, pérdida o conteo físico |
+| GET | `/api/inventario/ajustes?libroId=&page=&pageSize=` | Admin | Historial de ajustes |
 | GET | `/api/reportes/ventas?desde=&hasta=` | Admin | Total vendido por período |
 | GET | `/api/reportes/top-libros?n=10` | Admin | Más vendidos |
 | GET | `/api/reportes/clientes-frecuentes?n=10` | Admin | Mejores clientes |
@@ -110,9 +114,9 @@ define `adminPassword` y ejecuta `01-login`; guarda solo el token y el refresh t
 dotnet test
 ```
 
-- **Unitarias:** reglas de stock y ventas, sin base de datos.
+- **Unitarias:** reglas de stock, ventas, compras y ajustes, sin base de datos.
 - **Integración:** la API completa contra un PostgreSQL real levantado con Testcontainers (necesita Docker):
-  autenticación, sesiones y roles, usuarios, CRUD, ventas, compras, concurrencia, reportes y límite de
+  autenticación, sesiones y roles, usuarios, CRUD, ventas, compras, ajustes de inventario, concurrencia, reportes y límite de
   peticiones.
 
 ## Decisiones técnicas
@@ -128,8 +132,12 @@ dotnet test
 - **Usuarios:** desactivar una cuenta o cambiar su contraseña cierra sus sesiones. Además, en cada petición
   se comprueba que el usuario siga activo, así que una cuenta desactivada pierde el acceso al instante aunque
   su JWT no haya vencido. Un administrador no puede desactivarse a sí mismo.
-- **Stock:** después del alta, el stock solo cambia con ventas (descuentan) y compras (reponen), así cada
-  movimiento queda en el historial. `PUT /api/libros/{id}` edita los datos del libro pero no acepta stock.
+- **Stock:** después del alta, el stock solo cambia con ventas (descuentan), compras (reponen) y ajustes
+  de inventario, así cada movimiento queda en el historial. `PUT /api/libros/{id}` edita los datos del libro
+  pero no acepta stock.
+- **Ajustes de inventario:** cada uno guarda motivo (`Danado`, `Perdida`, `ConteoFisico` u `Otro`), quién lo
+  hizo y el stock de antes y de después. Un daño o una pérdida solo puede restar; `Otro` exige una
+  observación; ningún ajuste deja el stock en negativo.
 - **Precio histórico:** cada detalle guarda el precio del momento de la venta.
 - **Baja lógica:** un libro dado de baja no se lista ni se vende, pero el historial lo conserva.
 - **Fechas:** se guardan en UTC; los reportes interpretan los días en hora de Bolivia (UTC-4).
