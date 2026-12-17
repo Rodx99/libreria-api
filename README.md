@@ -4,6 +4,10 @@ API REST de inventario y ventas para una librería pequeña, hecha con ASP.NET C
 Registra ventas, compras a proveedores y ajustes de inventario moviendo el stock en una sola transacción,
 avisa cuando un libro está por agotarse, entrega reportes y gestiona usuarios y sesiones.
 
+**In English:** inventory and sales REST API for a small bookstore, built with ASP.NET Core and PostgreSQL.
+Sales, supplier purchases and stock adjustments move stock in a single transaction, with JWT authentication,
+refresh tokens, Swagger docs and integration tests against a real PostgreSQL.
+
 ![Documentación Swagger](docs/swagger.png)
 
 ## Tecnologías
@@ -71,7 +75,10 @@ Ver [.env.example](.env.example). El `.env` no se sube al repositorio.
 | `ADMIN_PASSWORD`, `VENDEDOR_PASSWORD` | Usuarios iniciales, mínimo 12 caracteres |
 | `API_PORT` | Puerto local (8080 por defecto) |
 
-## Endpoints
+## Documentación de la API
+
+Con la API corriendo, Swagger está en <http://localhost:8080/swagger>. Para probar los endpoints protegidos,
+inicia sesión en `/api/auth/login`, copia el token y pégalo en **Authorize**.
 
 Todo requiere token salvo `login`, `refresh`, `logout` y `/health`.
 
@@ -150,6 +157,10 @@ dotnet test
 - Ofertas por libro y anulación de ventas y compras.
 - TLS mediante un proxy inverso para despliegue público.
 - Integración continua con GitHub Actions.
+
+## Autor
+
+Rodrigo Robles López · [Portafolio](https://rodx99.github.io/Rodx/) · [GitHub](https://github.com/Rodx99)
 
 ## Licencia
 
