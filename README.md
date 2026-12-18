@@ -6,7 +6,13 @@ avisa cuando un libro está por agotarse, entrega reportes y gestiona usuarios y
 
 **In English:** inventory and sales REST API for a small bookstore, built with ASP.NET Core and PostgreSQL.
 Sales, supplier purchases and stock adjustments move stock in a single transaction, with JWT authentication,
-refresh tokens, Swagger docs and integration tests against a real PostgreSQL.
+refresh tokens, Swagger docs and integration tests against a real PostgreSQL. Try it without installing
+anything in GitHub Codespaces (needs a GitHub account).
+
+[![Abrir en GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Rodx99/libreria-api?quickstart=1)
+
+**Pruébala sin instalar nada:** el botón abre la API en GitHub Codespaces (hace falta una cuenta de GitHub).
+En unos minutos la terminal muestra el link a Swagger y los usuarios para iniciar sesión.
 
 ![Documentación Swagger](docs/swagger.png)
 
@@ -47,10 +53,22 @@ erDiagram
 
 ## Requisitos
 
-- Docker con Docker Compose.
+- Docker con Docker Compose (en Codespaces ya viene incluido).
 - Para desarrollar y correr las pruebas: SDK de .NET 10.
 
 ## Instalación
+
+### En GitHub Codespaces
+
+1. Toca el botón **Abrir en GitHub Codespaces** y luego **Create codespace**.
+2. Espera a que la terminal diga «Librería API lista». La primera vez tarda unos minutos: crea contraseñas
+   aleatorias, levanta PostgreSQL y la API con Docker Compose y carga los datos de ejemplo.
+3. Abre el link de Swagger que aparece ahí e inicia sesión con uno de los usuarios que muestra.
+
+El puerto es privado: solo lo ve tu cuenta. El Codespace usa las horas gratis de tu cuenta de GitHub;
+cuando termines, bórralo en <https://github.com/codespaces>. La configuración está en `.devcontainer/`.
+
+### En tu computadora
 
 ```bash
 ./setup-env.sh              # crea .env con secretos aleatorios (requiere openssl)

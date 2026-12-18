@@ -1,0 +1,17 @@
+// Abre la API lista para probar en GitHub Codespaces: crea secretos aleatorios,
+// levanta PostgreSQL y la API con Docker Compose y muestra el link a Swagger.
+{
+  "name": "Librería API",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "hostRequirements": { "cpus": 2 },
+  "postCreateCommand": "./setup-env.sh",
+  "postStartCommand": ".devcontainer/arrancar.sh",
+  "postAttachCommand": ".devcontainer/bienvenida.sh",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": { "label": "API (Swagger en /swagger)", "onAutoForward": "silent" }
+  }
+}
